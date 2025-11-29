@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galaxy Institute Demo Portal</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<button class="toggle-btn" onclick="toggleTheme()">Dark Mode</button>
+<div class="container">
+<h2>Galaxy Institute Result Demo</h2>
+<input type="text" id="hallticket" placeholder="Enter Hall Ticket Number">
+<button onclick="showResult()">Show Result</button>
+<small>⚠️ Fictional demo only. Not real data.</small>
+</div>
+
+<script>
+function showResult(){
+    const ht = document.getElementById("hallticket").value.trim();
+    if(ht===""){alert("Enter hall ticket"); return;}
+    window.location.href="result.html?ht="+encodeURIComponent(ht);
+}
+function toggleTheme(){
+    document.body.classList.toggle("dark");
+    localStorage.setItem("theme", document.body.classList.contains("dark")?"dark":"light");
+}
+if(localStorage.getItem("theme")==="dark") document.body.classList.add("dark");
+</script>
+</body>
+</html>

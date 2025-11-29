@@ -1,0 +1,50 @@
+:root {
+    --bg: #f0f2f5;
+    --card: #ffffff;
+    --text: #000000;
+    --primary: #5b6cf0;
+    --border: #cccccc;
+}
+.dark {
+    --bg: #121212;
+    --card: #1e1e1e;
+    --text: #ffffff;
+    --primary: #7c8cff;
+    --border: #333333;
+}
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    transition: 0.3s;
+}
+.container {
+    background: var(--card);
+    padding: 25px;
+    margin-top: 40px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.15);
+    width: 90%;
+    max-width: 450px;
+    text-align: center;
+}
+input[type="text"] { width: 90%; padding: 12px; margin-top: 15px; border-radius: 8px; border: 1px solid var(--border); font-size:16px; background: var(--card); color: var(--text);}
+button { width: 95%; padding: 14px; margin-top: 20px; background: var(--primary); color: white; border:none; border-radius:8px; font-size:17px; cursor:pointer; transition:0.3s;}
+button:hover{opacity:0.85;}
+small {display:block; margin-top:15px; color:gray; font-size:12px;}
+.topper {color:#15d015; font-size:22px; font-weight:bold; margin-top:15px; animation:pop 0.8s ease-in-out;}
+@keyframes pop {0%{transform:scale(0.7);opacity:0;}100%{transform:scale(1);opacity:1;}}
+.student-photo {width:90px;height:90px;border-radius:50%;margin-top:10px;border:3px solid var(--primary); animation:fade 1s;}
+@keyframes fade {from{opacity:0;}to{opacity:1;}}
+.table-container {overflow-x:auto; margin-top:20px;}
+table {width:100%; border-collapse:collapse; margin-top:10px;}
+th,td {padding:10px; border:1px solid var(--border); text-align:center;}
+th {background:var(--primary); color:white;}
+canvas{margin-top:20px;}
+.toggle-btn{position:fixed;top:10px;right:10px;padding:8px 14px;background:var(--primary);color:white;border-radius:6px;border:none;}
+.pdf-btn{background:#0a930a;margin-top:10px;}

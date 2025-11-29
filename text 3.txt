@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galaxy Institute Result</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<button class="toggle-btn" onclick="toggleTheme()">Dark Mode</button>
+<div class="container">
+<h2>Galaxy Institute – Result Demo</h2>
+
+<div class="label">Hall Ticket:</div>
+<div class="value" id="htValue"></div>
+
+<div class="label">Student Name:</div>
+<div class="value" id="studentName"></div>
+
+<img id="studentPhoto" class="student-photo">
+
+<div class="table-container">
+<table id="marksTable"><tr><th>Subject</th><th>Marks</th></tr></table>
+</div>
+
+<div class="topper" id="rank"></div>
+
+<canvas id="marksChart" width="400" height="250"></canvas>
+<button class="pdf-btn" onclick="downloadPDF()">Download PDF</button>
+
+<div><small>Last 5 hall tickets: <span id="history"></span></small></div>
+<small>⚠️ Fictional demo only. Not real data.</small>
+<button onclick="goBack()">Check Another</button>
+</div>
+
+<script>
+// Subjects
+const subjects = ["Mathematics","Physics","Chemistry","English","Computer Science"];
+function generateMarks(){return subjects.map(()=>Math.floor(Math.random()*6)+95);}
+function randomStudent(){
+    const f=["Aarav","Rohan","Vivaan","Aditya","Krishna","Sai"];
+    const l=["Sharma","Reddy","Kumar","Patel","Singh"];
+    return {name:f[Math.floor(Math.random()*f.length)]+" "+l[Math.floor(Math.random()*l.length)],photo:"https://i.pravatar.cc/150?u="+Math.floor(Math.random()*1000)};
+}
+function animateValue(el, start, end, duration){
+    let startTimestamp = null;
+    const step = (timestamp)=>{
+        if(!startTimestamp) startTimestamp=timestamp;
+        const progress=Math.min((timestamp-startTimestamp)/duration,1);
+        el.innerText = Math.floor(progress*(end-start)+start);
+        if(progress<1) window.requestAnimationFrame(step);
+    };
+    window.requestAnimationFrame(step);
+}
+function populateResult(){
+    const ht = new URLSearchParams(window.location.search).get("ht") || "N/A";
+    document.getElementById("htValue").innerText=ht;
+    saveHistory(ht);
+    updateHistory();
+    const s=randomStudent();
+    document.getElementById("studentName").innerText=s.name;
+    document.getElementById("studentPhoto").src=s.photo;
+    const marks=generateMarks();
+    let total=0;
+    const table=document.getElementById("marksTable");
+    marks.forEach((m,i)=>{
+        const row=table.insertRow();
+        row.insertCell(0).innerText=subjects[i];
+        const cell=row.insertCell(1);
+        animateValue(cell,0,m,800);
+        total+=m;
+    });
+    const tRow=table.insertRow();
+    tRow.insertCell(0).innerHTML="<b>Total</b>";
+    const totalCell=tRow.insertCell(1); animateValue(totalCell,0,total,1000);
+    const percent=((total/(subjects.length*100))*100).toFixed(2);
+    document.getElementById("rank").innerText=`Rank: 1st – Board Topper 🎉 (${percent}%)`;
+    const ctx=document.getElementById("marksChart").getContext("2d");
+    new Chart(ctx,{type:'bar',data:{labels:subjects,datasets:[{label:'Marks',data:marks,backgroundColor:'#5b6cf0'}]},options:{animation:{duration:1000},scales:{y:{beginAtZero:true,max:100}},plugins:{legend:{display:false}}}});
+}
+
+function downloadPDF(){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(20); doc.text("Galaxy Institute Result Demo",20,20);
+    doc.setFontSize(12); doc.text("⚠️ Fictional demo only",20,28);
+    doc.text("Hall Ticket: "+document.getElementById("htValue").innerText,20,36);
+    doc.text("Name: "+document.getElementById("studentName").innerText,20,44);
+    const table=document.getElementById("marksTable");
+    let y=52;
+    for(let i=1;i<table.rows.length;i++){
+        doc.text(table.rows[i].cells[0].innerText+" : "+table.rows[i].cells[1].innerText,20,y);
+        y+=8;
+    }
+    doc.text(document.getElementById("rank").innerText,20,y+5);
+    doc.save("ResultDemo.pdf");
+}
+
+function goBack(){window.location.href="index.html";}
+
+// Dark mode toggle
+function toggleTheme(){
+    document.body.classList.toggle("dark");
+    localStorage.setItem("theme", document.body.classList.contains("dark")?"dark":"light");
+}
+if(localStorage.getItem("theme")==="dark") document.body.classList.add("dark");
+
+// History
+function saveHistory(ht){
+    let hist=JSON.parse(localStorage.getItem("htHistory")||"[]");
+    if(!hist.includes(ht)) hist.unshift(ht);
+    if(hist.length>5) hist.pop();
+    localStorage.setItem("htHistory",JSON.stringify(hist));
+}
+function updateHistory(){
+    let hist=JSON.parse(localStorage.getItem("htHistory")||"[]");
+    document.getElementById("history").innerText=hist.join(", ");
+}
+
+populateResult();
+updateHistory();
+</script>
+</body>
+</html>
